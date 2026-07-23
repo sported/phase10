@@ -33,8 +33,12 @@
   .prow button { background: none; border: none; color: #B08A8A; cursor: pointer; padding: 6px; font-size: 16px; flex-shrink: 0; }
   .addplayer { width: 100%; padding: 9px 0; border-radius: 8px; border: 1px dashed #b7ac8f; background: none; color: var(--p1); font-weight: 600; font-size: 13px; cursor: pointer; margin: 6px 0 16px; }
   .startbtn { width: 100%; padding: 11px 0; border-radius: 8px; border: none; background: var(--gold); color: #1B3B32; font-weight: 700; font-size: 15px; cursor: pointer; }
-  .startbtn:disabled { opacity: 0.5; cursor: default; }
   .setup-err { color: #7A2E3A; font-size: 12px; margin-top: 8px; min-height: 14px; }
+
+  .winner-banner { background: linear-gradient(135deg, var(--gold), #f2c96b); color: #1B3B32; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; text-align: center; }
+  .winner-banner .wtitle { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; margin-bottom: 4px; }
+  .winner-banner .wname { font-size: 20px; font-weight: 700; }
+  .winner-banner .wscore { font-size: 12px; opacity: 0.8; margin-top: 2px; }
 
   .ladder { display: grid; gap: 10px; margin-bottom: 18px; }
   .pcard { border-radius: 12px; padding: 12px 10px; position: relative; }
@@ -54,6 +58,7 @@
   .chk { display: flex; align-items: center; gap: 4px; padding: 7px 10px; border-radius: 8px; border: 1px solid #c9c0a8; background: #fff; color: #6b6250; font-size: 12px; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
   .chk.on { border-color: var(--p1); background: var(--p1); color: var(--cream); }
   .addbtn { margin-top: 4px; width: 100%; padding: 10px 0; border-radius: 8px; border: none; background: var(--gold); color: #1B3B32; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .addbtn:disabled { opacity: 0.5; cursor: default; }
   .history-title { font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
   .hrow { display: flex; align-items: center; background: rgba(244,239,227,0.07); border-radius: 8px; padding: 8px 10px; font-size: 13px; margin-bottom: 6px; gap: 4px; }
   .hrow .idx { width: 20px; opacity: 0.6; flex-shrink: 0; }
@@ -61,7 +66,21 @@
   .hrow button { background: none; border: none; color: #cf9d9d; cursor: pointer; padding: 4px; font-size: 14px; }
   .footer { display: flex; justify-content: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
   .footbtn { background: none; border: 1px solid rgba(244,239,227,0.3); color: rgba(244,239,227,0.75); border-radius: 8px; padding: 8px 16px; font-size: 12px; cursor: pointer; }
+  .footbtn.primary { border-color: var(--gold); color: var(--gold); font-weight: 700; }
   .err { color: #ffb4b4; font-size: 12px; margin-top: 8px; }
+
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(6,16,13,0.72); display: flex; align-items: flex-start; justify-content: center; padding: 30px 16px; overflow-y: auto; z-index: 50; }
+  .modal { background: var(--cream); color: #1B3B32; border-radius: 14px; padding: 18px; width: 100%; max-width: 560px; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .modal-head h2 { font-size: 18px; margin: 0; color: var(--p1); }
+  .modal-close { background: none; border: none; font-size: 18px; cursor: pointer; color: #6b6250; padding: 4px 8px; }
+  .empty-note { font-size: 13px; color: #6b6250; text-align: center; padding: 20px 0; }
+  .game-card { border: 1px solid #e2dbc6; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .game-card .gdate { font-size: 11px; color: #8a8067; margin-bottom: 6px; }
+  .game-card .gwinner { font-size: 14px; font-weight: 700; color: var(--p1); margin-bottom: 6px; }
+  .game-card .gscores { font-size: 13px; display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
+  .game-card .gscores span { display: flex; justify-content: space-between; }
+  .game-card .gdelete { background: none; border: none; color: #B08A8A; font-size: 11px; cursor: pointer; padding: 2px; }
 </style>
 </head>
 <body>
@@ -84,6 +103,7 @@
     </div>
 
     <div id="gameScreen" style="display:none">
+      <div id="winnerBanner" style="display:none"></div>
       <div class="ladder" id="ladder"></div>
 
       <div class="panel">
@@ -99,8 +119,19 @@
       </div>
 
       <div class="footer">
-        <button class="footbtn" id="newGameBtn" type="button">New Game (same players)</button>
+        <button class="footbtn primary" id="newGameBtn" type="button">New Game (same players)</button>
         <button class="footbtn" id="changePlayersBtn" type="button">Change Players</button>
+        <button class="footbtn" id="pastGamesBtn" type="button">Past Games</button>
+      </div>
+    </div>
+
+    <div id="historyModalBackdrop" class="modal-backdrop" style="display:none">
+      <div class="modal">
+        <div class="modal-head">
+          <h2>Past Games</h2>
+          <button type="button" class="modal-close" id="closeHistoryBtn" aria-label="Close">✕</button>
+        </div>
+        <div id="pastGamesList"></div>
       </div>
     </div>
   </div>
@@ -121,9 +152,10 @@
   ];
   var COLOR_VARS = ["--p1", "--p2", "--p3", "--p4", "--p5", "--p6"];
   var DEFAULT_NAMES = ["Angad", "Mom", "Dad"];
+  var CACHE_KEY = "phase10-cache";
 
-  // state: { players: string[], rounds: [{ [player]: {score, completed} }] }
-  var state = { players: [], rounds: [] };
+  // state: { players: string[], rounds: [{ [player]: {score, completed} }], history: [...] }
+  var state = { players: [], rounds: [], history: [] };
   var draft = {};
   var setupNames = DEFAULT_NAMES.slice();
 
@@ -140,18 +172,26 @@
     document.getElementById("status").textContent = msg;
   }
 
-  var CACHE_KEY = "phase10-cache";
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
 
+  function normalize(data) {
+    if (!data.history) data.history = [];
+    return data;
+  }
+
+  // ---------- Load / save ----------
   function readCache() {
     try {
       var raw = window.localStorage.getItem(CACHE_KEY);
       if (!raw) return null;
       var data = JSON.parse(raw);
-      if (data && data.players && data.players.length) return data;
+      if (data) return normalize(data);
       return null;
-    } catch (e) {
-      return null;
-    }
+    } catch (e) { return null; }
   }
 
   function writeCache(data) {
@@ -159,12 +199,13 @@
   }
 
   function loadState() {
-    // Show whatever we last knew about immediately, so a slow or failed
-    // network request never bounces an active game back to the setup screen.
     var cached = readCache();
-    if (cached) {
+    if (cached && cached.players && cached.players.length) {
       state = cached;
       showCorrectScreen();
+    } else if (cached) {
+      state = cached;
+      setStatus("Loading…");
     } else {
       setStatus("Loading…");
     }
@@ -172,21 +213,15 @@
     fetch("/api/state")
       .then(function (res) { return res.json(); })
       .then(function (data) {
-        if (data && data.players && data.players.length) {
-          state = data;
-          writeCache(data);
-        } else if (!cached) {
-          // Server confirms no game exists yet — fine to show setup.
+        if (data) {
+          state = normalize(data);
+          writeCache(state);
         }
         setStatus("");
         showCorrectScreen();
       })
       .catch(function () {
-        if (cached) {
-          setStatus("Couldn't reach the server — showing your last saved game.");
-        } else {
-          setStatus("Couldn't reach the server — showing local data only.");
-        }
+        setStatus(cached ? "Couldn't reach the server — showing your last saved game." : "Couldn't reach the server — showing local data only.");
         showCorrectScreen();
       });
   }
@@ -203,6 +238,7 @@
   }
 
   function showCorrectScreen() {
+    document.getElementById("historyModalBackdrop").style.display = "none";
     if (state.players && state.players.length) {
       document.getElementById("setupScreen").style.display = "none";
       document.getElementById("gameScreen").style.display = "block";
@@ -269,13 +305,14 @@
       document.getElementById("setupErr").textContent = "Add at least 2 players.";
       return;
     }
-    state = { players: cleaned, rounds: [] };
+    state.players = cleaned;
+    state.rounds = [];
     resetDraft();
     showCorrectScreen();
     saveState();
   });
 
-  // ---------- Game screen ----------
+  // ---------- Derived game data ----------
   // Phase and total score are always derived from round history,
   // so deleting a round automatically corrects both — nothing to keep in sync.
   function totals() {
@@ -291,26 +328,71 @@
     return t;
   }
 
-  function phases() {
+  function completedCounts() {
+    var c = {};
+    for (var i = 0; i < state.players.length; i++) {
+      var p = state.players[i];
+      var n = 0;
+      for (var j = 0; j < state.rounds.length; j++) {
+        if (state.rounds[j][p] && state.rounds[j][p].completed) n++;
+      }
+      c[p] = n;
+    }
+    return c;
+  }
+
+  function phases(counts) {
     var ph = {};
     for (var i = 0; i < state.players.length; i++) {
       var p = state.players[i];
-      var completedCount = 0;
-      for (var j = 0; j < state.rounds.length; j++) {
-        if (state.rounds[j][p] && state.rounds[j][p].completed) completedCount++;
-      }
-      ph[p] = Math.min(10, completedCount + 1);
+      ph[p] = Math.min(10, counts[p] + 1);
     }
     return ph;
   }
 
+  function isGameComplete(counts) {
+    for (var i = 0; i < state.players.length; i++) {
+      if (counts[state.players[i]] >= 10) return true;
+    }
+    return false;
+  }
+
+  // Official Phase 10 rule: once someone finishes phase 10, the winner is
+  // whoever has the lowest score (ties possible), not just whoever finished first.
+  function winners(t) {
+    var min = Infinity;
+    for (var i = 0; i < state.players.length; i++) {
+      if (t[state.players[i]] < min) min = t[state.players[i]];
+    }
+    var w = [];
+    for (var i = 0; i < state.players.length; i++) {
+      if (t[state.players[i]] === min) w.push(state.players[i]);
+    }
+    return { names: w, score: min };
+  }
+
+  // ---------- Game screen ----------
   function renderGame() {
     var t = totals();
-    var ph = phases();
+    var counts = completedCounts();
+    var ph = phases(counts);
     var hasRounds = state.rounds.length > 0;
-    var leader = state.players[0];
-    for (var i = 0; i < state.players.length; i++) {
-      if (t[state.players[i]] < t[leader]) leader = state.players[i];
+    var complete = isGameComplete(counts);
+    var win = winners(t);
+
+    var banner = document.getElementById("winnerBanner");
+    if (complete) {
+      var names = win.names.map(escapeHtml).join(" & ");
+      banner.style.display = "block";
+      banner.innerHTML =
+        '<div class="winner-banner">' +
+        '<div class="wtitle">🎉 Phase 10 complete</div>' +
+        '<div class="wname">' + names + (win.names.length > 1 ? " tie" : " wins") + '</div>' +
+        '<div class="wscore">' + win.score + ' points — lowest score wins</div>' +
+        '</div>';
+    } else {
+      banner.style.display = "none";
+      banner.innerHTML = "";
     }
 
     var ladder = document.getElementById("ladder");
@@ -323,14 +405,15 @@
       for (var b = 0; b < 10; b++) {
         bars += '<div class="bar' + (b < phase - 1 ? " filled" : "") + '"></div>';
       }
+      var isWinner = complete && win.names.indexOf(p) !== -1;
       var card = document.createElement("div");
       card.className = "pcard";
       card.style.background = playerColor(i);
       card.innerHTML =
-        (hasRounds && leader === p ? '<span class="trophy">\u{1F3C6}</span>' : "") +
+        (isWinner ? '<span class="trophy">\u{1F3C6}</span>' : (hasRounds && !complete && win.names.indexOf(p) !== -1 && win.names.length === 1 ? '<span class="trophy">\u{1F3C6}</span>' : "")) +
         '<div class="pname">' + escapeHtml(p) + '</div>' +
         '<div class="ptotal">' + t[p] + '</div>' +
-        '<div class="pphase">Phase ' + phase + ' of 10</div>' +
+        '<div class="pphase">Phase ' + phase + ' of 10' + (counts[p] >= 10 ? " \u2713" : "") + '</div>' +
         '<div class="bars">' + bars + '</div>' +
         '<div class="pdesc">' + PHASES[phase - 1] + '</div>';
       ladder.appendChild(card);
@@ -389,12 +472,9 @@
     } else {
       historyWrap.style.display = "none";
     }
-  }
 
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
+    document.getElementById("newGameBtn").textContent = complete ? "🏆 Save & Start Rematch" : "New Game (same players)";
+    document.getElementById("pastGamesBtn").textContent = "Past Games" + (state.history.length ? " (" + state.history.length + ")" : "");
   }
 
   document.getElementById("addBtn").addEventListener("click", function () {
@@ -413,20 +493,99 @@
     saveState();
   });
 
+  // ---------- Archiving finished/ended games ----------
+  function archiveCurrentGame() {
+    if (state.rounds.length === 0) return;
+    var t = totals();
+    var win = winners(t);
+    var counts = completedCounts();
+    var entry = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      endedAt: new Date().toISOString(),
+      players: state.players.slice(),
+      totals: t,
+      winners: win.names,
+      winnerScore: win.score,
+      completed: isGameComplete(counts),
+      roundCount: state.rounds.length
+    };
+    if (!state.history) state.history = [];
+    state.history.unshift(entry);
+  }
+
   document.getElementById("newGameBtn").addEventListener("click", function () {
-    if (!window.confirm("Start a new game with the same players? This clears all scores.")) return;
-    state = { players: state.players, rounds: [] };
+    var counts = completedCounts();
+    var complete = isGameComplete(counts);
+    if (state.rounds.length > 0 && !complete) {
+      if (!window.confirm("End this game early and start a new one with the same players? The current standings will be saved to Past Games.")) return;
+    }
+    archiveCurrentGame();
+    state.rounds = [];
     resetDraft();
     renderGame();
     saveState();
   });
 
   document.getElementById("changePlayersBtn").addEventListener("click", function () {
-    if (!window.confirm("Change players? This clears the current game.")) return;
+    if (state.rounds.length > 0) {
+      if (!window.confirm("Change players? The current game will be saved to Past Games first.")) return;
+      archiveCurrentGame();
+    }
     setupNames = state.players.slice();
-    state = { players: [], rounds: [] };
+    state.players = [];
+    state.rounds = [];
     saveState();
     showCorrectScreen();
+  });
+
+  // ---------- Past games modal ----------
+  function renderPastGames() {
+    var list = document.getElementById("pastGamesList");
+    list.innerHTML = "";
+    if (!state.history || state.history.length === 0) {
+      list.innerHTML = '<div class="empty-note">No finished games yet — they\u2019ll show up here once you end or complete one.</div>';
+      return;
+    }
+    for (var i = 0; i < state.history.length; i++) {
+      (function (entry) {
+        var sorted = entry.players.slice().sort(function (a, b) {
+          return (entry.totals[a] || 0) - (entry.totals[b] || 0);
+        });
+        var scoresHtml = sorted.map(function (p) {
+          var isW = entry.winners.indexOf(p) !== -1;
+          return '<span>' + (isW ? '\u{1F3C6} ' : '') + escapeHtml(p) + '<span>' + (entry.totals[p] || 0) + '</span></span>';
+        }).join("");
+        var d = new Date(entry.endedAt);
+        var dateStr = isNaN(d.getTime()) ? "" : d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) + " \u00B7 " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+        var card = document.createElement("div");
+        card.className = "game-card";
+        card.innerHTML =
+          '<div class="gdate">' + dateStr + (entry.completed ? "" : " \u00B7 ended early") + '</div>' +
+          '<div class="gwinner">' + entry.winners.map(escapeHtml).join(" &amp; ") + (entry.winners.length > 1 ? " tie" : " won") + " \u2014 " + entry.winnerScore + " pts</div>" +
+          '<div class="gscores">' + scoresHtml + '</div>' +
+          '<button type="button" class="gdelete">Delete this record</button>';
+        card.querySelector(".gdelete").addEventListener("click", function () {
+          if (!window.confirm("Delete this saved game record?")) return;
+          var idx = state.history.indexOf(entry);
+          if (idx !== -1) state.history.splice(idx, 1);
+          saveState();
+          renderPastGames();
+          renderGame();
+        });
+        list.appendChild(card);
+      })(state.history[i]);
+    }
+  }
+
+  document.getElementById("pastGamesBtn").addEventListener("click", function () {
+    renderPastGames();
+    document.getElementById("historyModalBackdrop").style.display = "flex";
+  });
+  document.getElementById("closeHistoryBtn").addEventListener("click", function () {
+    document.getElementById("historyModalBackdrop").style.display = "none";
+  });
+  document.getElementById("historyModalBackdrop").addEventListener("click", function (e) {
+    if (e.target === e.currentTarget) e.currentTarget.style.display = "none";
   });
 
   loadState();
