@@ -140,28 +140,65 @@
     document.getElementById("status").textContent = msg;
   }
 
+  var CACHE_KEY = "phase10-cache";
+
+  function readCache() {
+    try {
+      var raw = window.localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      if (data && data.players && data.players.length) return data;
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeCache(data) {
+    try { window.localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+
   function loadState() {
-    setStatus("Loading…");
+    // Show whatever we last knew about immediately, so a slow or failed
+    // network request never bounces an active game back to the setup screen.
+    var cached = readCache();
+    if (cached) {
+      state = cached;
+      showCorrectScreen();
+    } else {
+      setStatus("Loading…");
+    }
+
     fetch("/api/state")
       .then(function (res) { return res.json(); })
       .then(function (data) {
-        if (data && data.players && data.players.length) state = data;
+        if (data && data.players && data.players.length) {
+          state = data;
+          writeCache(data);
+        } else if (!cached) {
+          // Server confirms no game exists yet — fine to show setup.
+        }
         setStatus("");
         showCorrectScreen();
       })
       .catch(function () {
-        setStatus("Couldn't reach the server — showing local data only.");
+        if (cached) {
+          setStatus("Couldn't reach the server — showing your last saved game.");
+        } else {
+          setStatus("Couldn't reach the server — showing local data only.");
+        }
         showCorrectScreen();
       });
   }
 
   function saveState() {
+    writeCache(state);
     fetch("/api/state", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(state)
     }).catch(function () {
-      document.getElementById("err").textContent = "Couldn't save — check your connection.";
+      document.getElementById("err").textContent = "Couldn't save to the server — kept safe on this device, will need a retry to sync everyone else.";
     });
   }
 
