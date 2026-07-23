@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+<title>Phase 10 Scoreboard</title>
+<style>
+  :root {
+    --bg1: #234a3d; --bg2: #16302a; --bg3: #0f231e;
+    --cream: #F4EFE3; --gold: #E8B04B;
+    --p1: #2E5E4E; --p2: #7A2E3A; --p3: #2A3E63; --p4: #5C4A7A; --p5: #7A5A2E; --p6: #2E6B6B;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: radial-gradient(ellipse at top, var(--bg1) 0%, var(--bg2) 55%, var(--bg3) 100%);
+    font-family: Georgia, 'Times New Roman', serif;
+    color: var(--cream);
+    padding: 24px 16px 60px;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 22px; }
+  .eyebrow { font-size: 12px; letter-spacing: 0.25em; color: var(--gold); text-transform: uppercase; margin-bottom: 4px; }
+  h1 { font-size: 32px; margin: 0; font-weight: 700; letter-spacing: 0.01em; }
+  .status { text-align: center; font-size: 12px; color: rgba(244,239,227,0.65); margin-bottom: 14px; min-height: 16px; }
+
+  .setup-panel { background: var(--cream); color: #1B3B32; border-radius: 14px; padding: 20px; }
+  .setup-title { font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 4px; color: var(--p1); }
+  .setup-sub { font-size: 12px; color: #6b6250; margin-bottom: 16px; }
+  .prow { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .prow .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .prow input[type=text] { flex: 1; min-width: 0; padding: 9px 10px; border-radius: 8px; border: 1px solid #c9c0a8; font-size: 15px; background: #fff; color: #1B3B32; }
+  .prow button { background: none; border: none; color: #B08A8A; cursor: pointer; padding: 6px; font-size: 16px; flex-shrink: 0; }
+  .addplayer { width: 100%; padding: 9px 0; border-radius: 8px; border: 1px dashed #b7ac8f; background: none; color: var(--p1); font-weight: 600; font-size: 13px; cursor: pointer; margin: 6px 0 16px; }
+  .startbtn { width: 100%; padding: 11px 0; border-radius: 8px; border: none; background: var(--gold); color: #1B3B32; font-weight: 700; font-size: 15px; cursor: pointer; }
+  .startbtn:disabled { opacity: 0.5; cursor: default; }
+  .setup-err { color: #7A2E3A; font-size: 12px; margin-top: 8px; min-height: 14px; }
+
+  .ladder { display: grid; gap: 10px; margin-bottom: 18px; }
+  .pcard { border-radius: 12px; padding: 12px 10px; position: relative; }
+  .pname { font-size: 13px; opacity: 0.85; margin-bottom: 2px; }
+  .ptotal { font-size: 22px; font-weight: 700; }
+  .pphase { font-size: 11px; opacity: 0.8; margin-top: 4px; }
+  .bars { display: flex; gap: 2px; margin-top: 6px; }
+  .bar { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.22); }
+  .bar.filled { background: var(--gold); }
+  .pdesc { font-size: 10px; opacity: 0.75; margin-top: 6px; line-height: 1.3; }
+  .trophy { position: absolute; top: 8px; right: 8px; font-size: 13px; }
+  .panel { background: var(--cream); color: #1B3B32; border-radius: 14px; padding: 16px; margin-bottom: 18px; }
+  .panel-title { font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 10px; color: var(--p1); }
+  .row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .row label { min-width: 60px; max-width: 110px; font-size: 14px; font-weight: 600; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row input[type=number] { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid #c9c0a8; font-size: 15px; background: #fff; color: #1B3B32; }
+  .chk { display: flex; align-items: center; gap: 4px; padding: 7px 10px; border-radius: 8px; border: 1px solid #c9c0a8; background: #fff; color: #6b6250; font-size: 12px; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+  .chk.on { border-color: var(--p1); background: var(--p1); color: var(--cream); }
+  .addbtn { margin-top: 4px; width: 100%; padding: 10px 0; border-radius: 8px; border: none; background: var(--gold); color: #1B3B32; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .history-title { font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+  .hrow { display: flex; align-items: center; background: rgba(244,239,227,0.07); border-radius: 8px; padding: 8px 10px; font-size: 13px; margin-bottom: 6px; gap: 4px; }
+  .hrow .idx { width: 20px; opacity: 0.6; flex-shrink: 0; }
+  .hrow .scores { flex: 1; display: flex; gap: 14px; flex-wrap: wrap; }
+  .hrow button { background: none; border: none; color: #cf9d9d; cursor: pointer; padding: 4px; font-size: 14px; }
+  .footer { display: flex; justify-content: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .footbtn { background: none; border: 1px solid rgba(244,239,227,0.3); color: rgba(244,239,227,0.75); border-radius: 8px; padding: 8px 16px; font-size: 12px; cursor: pointer; }
+  .err { color: #ffb4b4; font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">Family Game Night</div>
+      <h1>Phase 10 Scoreboard</h1>
+    </header>
+    <div class="status" id="status"></div>
+
+    <div id="setupScreen" style="display:none">
+      <div class="setup-panel">
+        <div class="setup-title">Who's playing?</div>
+        <div class="setup-sub">Add each player, then start the game.</div>
+        <div id="playerRows"></div>
+        <button type="button" class="addplayer" id="addPlayerBtn">+ Add Player</button>
+        <button type="button" class="startbtn" id="startBtn">Start Game</button>
+        <div class="setup-err" id="setupErr"></div>
+      </div>
+    </div>
+
+    <div id="gameScreen" style="display:none">
+      <div class="ladder" id="ladder"></div>
+
+      <div class="panel">
+        <div class="panel-title" id="roundLabel">Round 1</div>
+        <div id="inputs"></div>
+        <button class="addbtn" id="addBtn" type="button">+ Add Round</button>
+        <div class="err" id="err"></div>
+      </div>
+
+      <div id="historyWrap" style="display:none">
+        <div class="history-title">Round History</div>
+        <div id="history"></div>
+      </div>
+
+      <div class="footer">
+        <button class="footbtn" id="newGameBtn" type="button">New Game (same players)</button>
+        <button class="footbtn" id="changePlayersBtn" type="button">Change Players</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  var PHASES = [
+    "2 sets of 3",
+    "1 set of 3 + 1 run of 4",
+    "1 set of 4 + 1 run of 4",
+    "1 run of 7",
+    "1 run of 8",
+    "1 run of 9",
+    "2 sets of 4",
+    "7 cards of one color",
+    "1 set of 5 + 1 set of 2",
+    "1 set of 5 + 1 set of 3"
+  ];
+  var COLOR_VARS = ["--p1", "--p2", "--p3", "--p4", "--p5", "--p6"];
+  var DEFAULT_NAMES = ["Angad", "Mom", "Dad"];
+
+  // state: { players: string[], rounds: [{ [player]: {score, completed} }] }
+  var state = { players: [], rounds: [] };
+  var draft = {};
+  var setupNames = DEFAULT_NAMES.slice();
+
+  function resetDraft() {
+    draft = {};
+    for (var i = 0; i < state.players.length; i++) draft[state.players[i]] = { score: "", completed: false };
+  }
+
+  function playerColor(idx) {
+    return "var(" + COLOR_VARS[idx % COLOR_VARS.length] + ")";
+  }
+
+  function setStatus(msg) {
+    document.getElementById("status").textContent = msg;
+  }
+
+  function loadState() {
+    setStatus("Loading…");
+    fetch("/api/state")
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (data && data.players && data.players.length) state = data;
+        setStatus("");
+        showCorrectScreen();
+      })
+      .catch(function () {
+        setStatus("Couldn't reach the server — showing local data only.");
+        showCorrectScreen();
+      });
+  }
+
+  function saveState() {
+    fetch("/api/state", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(state)
+    }).catch(function () {
+      document.getElementById("err").textContent = "Couldn't save — check your connection.";
+    });
+  }
+
+  function showCorrectScreen() {
+    if (state.players && state.players.length) {
+      document.getElementById("setupScreen").style.display = "none";
+      document.getElementById("gameScreen").style.display = "block";
+      resetDraft();
+      renderGame();
+    } else {
+      document.getElementById("gameScreen").style.display = "none";
+      document.getElementById("setupScreen").style.display = "block";
+      renderSetup();
+    }
+  }
+
+  // ---------- Setup screen ----------
+  function renderSetup() {
+    var rows = document.getElementById("playerRows");
+    rows.innerHTML = "";
+    for (var i = 0; i < setupNames.length; i++) {
+      (function (idx) {
+        var row = document.createElement("div");
+        row.className = "prow";
+        row.innerHTML =
+          '<span class="dot" style="background:' + playerColor(idx) + '"></span>' +
+          '<input type="text" maxlength="20" placeholder="Player name" />' +
+          (setupNames.length > 2 ? '<button type="button" aria-label="Remove player">\u2715</button>' : '');
+        var input = row.querySelector("input");
+        input.value = setupNames[idx];
+        input.addEventListener("input", function (e) { setupNames[idx] = e.target.value; });
+        var rm = row.querySelector("button");
+        if (rm) rm.addEventListener("click", function () {
+          setupNames.splice(idx, 1);
+          renderSetup();
+        });
+        rows.appendChild(row);
+      })(i);
+    }
+    document.getElementById("setupErr").textContent = "";
+  }
+
+  document.getElementById("addPlayerBtn").addEventListener("click", function () {
+    if (setupNames.length >= 6) {
+      document.getElementById("setupErr").textContent = "Max 6 players.";
+      return;
+    }
+    setupNames.push("");
+    renderSetup();
+  });
+
+  document.getElementById("startBtn").addEventListener("click", function () {
+    var cleaned = [];
+    for (var i = 0; i < setupNames.length; i++) {
+      var n = setupNames[i].trim();
+      if (n) cleaned.push(n);
+    }
+    var seen = {};
+    for (var i = 0; i < cleaned.length; i++) {
+      var key = cleaned[i].toLowerCase();
+      if (seen[key]) {
+        document.getElementById("setupErr").textContent = "Player names must be unique.";
+        return;
+      }
+      seen[key] = true;
+    }
+    if (cleaned.length < 2) {
+      document.getElementById("setupErr").textContent = "Add at least 2 players.";
+      return;
+    }
+    state = { players: cleaned, rounds: [] };
+    resetDraft();
+    showCorrectScreen();
+    saveState();
+  });
+
+  // ---------- Game screen ----------
+  // Phase and total score are always derived from round history,
+  // so deleting a round automatically corrects both — nothing to keep in sync.
+  function totals() {
+    var t = {};
+    for (var i = 0; i < state.players.length; i++) t[state.players[i]] = 0;
+    for (var j = 0; j < state.rounds.length; j++) {
+      var r = state.rounds[j];
+      for (var i = 0; i < state.players.length; i++) {
+        var p = state.players[i];
+        t[p] += (r[p] && r[p].score) || 0;
+      }
+    }
+    return t;
+  }
+
+  function phases() {
+    var ph = {};
+    for (var i = 0; i < state.players.length; i++) {
+      var p = state.players[i];
+      var completedCount = 0;
+      for (var j = 0; j < state.rounds.length; j++) {
+        if (state.rounds[j][p] && state.rounds[j][p].completed) completedCount++;
+      }
+      ph[p] = Math.min(10, completedCount + 1);
+    }
+    return ph;
+  }
+
+  function renderGame() {
+    var t = totals();
+    var ph = phases();
+    var hasRounds = state.rounds.length > 0;
+    var leader = state.players[0];
+    for (var i = 0; i < state.players.length; i++) {
+      if (t[state.players[i]] < t[leader]) leader = state.players[i];
+    }
+
+    var ladder = document.getElementById("ladder");
+    ladder.style.gridTemplateColumns = "repeat(" + Math.min(state.players.length, 3) + ", 1fr)";
+    ladder.innerHTML = "";
+    for (var i = 0; i < state.players.length; i++) {
+      var p = state.players[i];
+      var phase = ph[p];
+      var bars = "";
+      for (var b = 0; b < 10; b++) {
+        bars += '<div class="bar' + (b < phase - 1 ? " filled" : "") + '"></div>';
+      }
+      var card = document.createElement("div");
+      card.className = "pcard";
+      card.style.background = playerColor(i);
+      card.innerHTML =
+        (hasRounds && leader === p ? '<span class="trophy">\u{1F3C6}</span>' : "") +
+        '<div class="pname">' + escapeHtml(p) + '</div>' +
+        '<div class="ptotal">' + t[p] + '</div>' +
+        '<div class="pphase">Phase ' + phase + ' of 10</div>' +
+        '<div class="bars">' + bars + '</div>' +
+        '<div class="pdesc">' + PHASES[phase - 1] + '</div>';
+      ladder.appendChild(card);
+    }
+
+    document.getElementById("roundLabel").textContent = "Round " + (state.rounds.length + 1);
+
+    var inputs = document.getElementById("inputs");
+    inputs.innerHTML = "";
+    for (var i = 0; i < state.players.length; i++) {
+      (function (p) {
+        if (!draft[p]) draft[p] = { score: "", completed: false };
+        var row = document.createElement("div");
+        row.className = "row";
+        row.innerHTML =
+          '<label title="' + escapeHtml(p) + '">' + escapeHtml(p) + '</label>' +
+          '<input type="number" inputmode="numeric" placeholder="Score" />' +
+          '<button type="button" class="chk' + (draft[p].completed ? " on" : "") + '">\u2713 Phase</button>';
+        inputs.appendChild(row);
+        var input = row.querySelector("input");
+        input.value = draft[p].score;
+        input.addEventListener("input", function (e) { draft[p].score = e.target.value; });
+        row.querySelector("button").addEventListener("click", function () {
+          draft[p].completed = !draft[p].completed;
+          renderGame();
+        });
+      })(state.players[i]);
+    }
+
+    var historyWrap = document.getElementById("historyWrap");
+    var history = document.getElementById("history");
+    history.innerHTML = "";
+    if (hasRounds) {
+      historyWrap.style.display = "block";
+      for (var i = 0; i < state.rounds.length; i++) {
+        (function (idx) {
+          var r = state.rounds[idx];
+          var scores = state.players.map(function (p) {
+            var v = r[p] || { score: 0, completed: false };
+            return escapeHtml(p) + ": " + v.score + (v.completed ? " \u2713" : "");
+          }).join("\u00A0\u00A0\u00A0");
+          var row = document.createElement("div");
+          row.className = "hrow";
+          row.innerHTML =
+            '<div class="idx">' + (idx + 1) + '</div>' +
+            '<div class="scores">' + scores + '</div>' +
+            '<button type="button" aria-label="Delete round ' + (idx + 1) + '">\u2715</button>';
+          row.querySelector("button").addEventListener("click", function () {
+            state.rounds.splice(idx, 1);
+            saveState();
+            renderGame();
+          });
+          history.appendChild(row);
+        })(i);
+      }
+    } else {
+      historyWrap.style.display = "none";
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  document.getElementById("addBtn").addEventListener("click", function () {
+    var round = {};
+    for (var i = 0; i < state.players.length; i++) {
+      var p = state.players[i];
+      var raw = draft[p].score;
+      var score = raw === "" ? 0 : parseInt(raw, 10);
+      if (isNaN(score)) score = 0;
+      round[p] = { score: score, completed: draft[p].completed };
+    }
+    state.rounds.push(round);
+    resetDraft();
+    document.getElementById("err").textContent = "";
+    renderGame();
+    saveState();
+  });
+
+  document.getElementById("newGameBtn").addEventListener("click", function () {
+    if (!window.confirm("Start a new game with the same players? This clears all scores.")) return;
+    state = { players: state.players, rounds: [] };
+    resetDraft();
+    renderGame();
+    saveState();
+  });
+
+  document.getElementById("changePlayersBtn").addEventListener("click", function () {
+    if (!window.confirm("Change players? This clears the current game.")) return;
+    setupNames = state.players.slice();
+    state = { players: [], rounds: [] };
+    saveState();
+    showCorrectScreen();
+  });
+
+  loadState();
+})();
+</script>
+</body>
+</html>
