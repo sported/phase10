@@ -83,6 +83,15 @@
   .wins-box .wins-title { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8067; margin-bottom: 6px; }
   .wins-box .wins-row { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; font-weight: 700; color: var(--p1); }
 
+  .champs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 420px) { .champs { grid-template-columns: 1fr; } }
+  .champ { background: #fff; border: 1px solid #e2dbc6; border-radius: 10px; padding: 10px 12px; min-width: 0; }
+  .champ .ctitle { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8067; margin-bottom: 4px; }
+  .champ .cname { font-size: 20px; font-weight: 800; color: var(--p1); overflow-wrap: anywhere; }
+  .champ .cnote { font-size: 12px; color: #6b6250; margin-top: 2px; }
+  .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .modal-actions .footbtn { flex: 1 1 auto; }
+  .head-history { margin-top: 12px; background: none; border: 1px solid rgba(255,255,255,0.35); color: inherit; border-radius: 999px; padding: 6px 16px; font-size: 13px; font-weight: 700; cursor: pointer; }
   .modal-backdrop { position: fixed; inset: 0; background: rgba(6,16,13,0.72); display: flex; align-items: flex-start; justify-content: center; padding: 30px 16px; overflow-y: auto; z-index: 50; }
   .modal { background: var(--cream); color: #1B3B32; border-radius: 14px; padding: 18px; width: 100%; max-width: 560px; }
   .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
@@ -102,6 +111,7 @@
     <header>
       <div class="eyebrow">Family Game Night</div>
       <h1>Phase 10 Scoreboard</h1>
+      <button type="button" class="head-history" id="headHistoryBtn">History</button>
     </header>
     <div class="status" id="status"></div>
 
@@ -135,15 +145,19 @@
       <div class="footer">
         <button class="footbtn primary" id="newGameBtn" type="button">New Game (same players)</button>
         <button class="footbtn" id="changePlayersBtn" type="button">Change Players</button>
-        <button class="footbtn" id="pastGamesBtn" type="button">Past Games</button>
+        <button class="footbtn" id="pastGamesBtn" type="button">History</button>
       </div>
     </div>
 
     <div id="historyModalBackdrop" class="modal-backdrop" style="display:none">
       <div class="modal">
         <div class="modal-head">
-          <h2>Past Games</h2>
+          <h2>History</h2>
           <button type="button" class="modal-close" id="closeHistoryBtn" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-actions" style="margin:0 0 12px">
+          <button type="button" class="footbtn primary" id="historyNewGameBtn">New Game</button>
+          <button type="button" class="footbtn" id="historyCloseBtn">Back</button>
         </div>
         <div id="pastGamesList"></div>
       </div>
@@ -571,7 +585,7 @@
     }
 
     document.getElementById("newGameBtn").textContent = complete ? "🏆 Save & Start Rematch" : "New Game (same players)";
-    document.getElementById("pastGamesBtn").textContent = "Past Games" + (state.history.length ? " (" + state.history.length + ")" : "");
+    document.getElementById("pastGamesBtn").textContent = "History" + (state.history.length ? " (" + state.history.length + ")" : "");
   }
 
   document.getElementById("addBtn").addEventListener("click", function () {
@@ -658,13 +672,39 @@
       finished++;
       for (var x = 0; x < h.winners.length; x++) wins[h.winners[x]] = (wins[h.winners[x]] || 0) + 1;
     }
-    var winNames = Object.keys(wins).sort(function (a, b) { return wins[b] - wins[a]; });
+    var winNames = Object.keys(wins);
     if (winNames.length) {
+      var best = 0;
+      winNames.forEach(function (n) { if (wins[n] > best) best = wins[n]; });
+      var overall = winNames.filter(function (n) { return wins[n] === best; });
+      // Reigning champion: winner(s) of the most recent finished game (history is newest first).
+      var last = null;
+      for (var r = 0; r < state.history.length; r++) { if (state.history[r].completed) { last = state.history[r]; break; } }
+      var streak = 0;
+      if (last) {
+        for (var q = 0; q < state.history.length; q++) {
+          var g = state.history[q];
+          if (!g.completed) continue;
+          if (last.winners.some(function (n) { return g.winners.indexOf(n) !== -1; })) streak++; else break;
+        }
+      }
+      var ld = last ? new Date(last.endedAt) : null;
+      var lastDate = ld && !isNaN(ld.getTime()) ? ld.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
       var box = document.createElement("div");
-      box.className = "wins-box";
-      box.innerHTML = '<div class="wins-title">Wins in ' + finished + ' finished game' + (finished === 1 ? "" : "s") + '</div>' +
-        '<div class="wins-row">' + winNames.map(function (n) { return '<span>\u{1F3C6} ' + escapeHtml(n) + ' ' + wins[n] + '</span>'; }).join("") + '</div>';
+      box.className = "champs";
+      box.innerHTML =
+        '<div class="champ"><div class="ctitle">\u{1F451} Overall champion</div>' +
+        '<div class="cname">' + overall.map(escapeHtml).join(" &amp; ") + '</div>' +
+        '<div class="cnote">' + best + ' win' + (best === 1 ? "" : "s") + (overall.length > 1 ? " each" : "") + ' in ' + finished + ' finished game' + (finished === 1 ? "" : "s") + '</div></div>' +
+        '<div class="champ"><div class="ctitle">\u{1F3C6} Reigning champion</div>' +
+        '<div class="cname">' + last.winners.map(escapeHtml).join(" &amp; ") + '</div>' +
+        '<div class="cnote">Won the last game' + (lastDate ? ' on ' + lastDate : '') + (streak > 1 ? ' \u00B7 ' + streak + ' in a row' : '') + '</div></div>';
       list.appendChild(box);
+      var tally = document.createElement("div");
+      tally.className = "wins-box";
+      tally.innerHTML = '<div class="wins-title">All wins</div>' +
+        '<div class="wins-row">' + winNames.sort(function (a, b) { return wins[b] - wins[a]; }).map(function (n) { return '<span>' + escapeHtml(n) + ' ' + wins[n] + '</span>'; }).join("") + '</div>';
+      list.appendChild(tally);
     }
     for (var i = 0; i < state.history.length; i++) {
       (function (entry) {
@@ -697,9 +737,21 @@
     }
   }
 
-  document.getElementById("pastGamesBtn").addEventListener("click", function () {
+  function openHistory() {
     renderPastGames();
     document.getElementById("historyModalBackdrop").style.display = "flex";
+  }
+  function closeHistory() { document.getElementById("historyModalBackdrop").style.display = "none"; }
+  document.getElementById("pastGamesBtn").addEventListener("click", openHistory);
+  document.getElementById("headHistoryBtn").addEventListener("click", openHistory);
+  document.getElementById("historyCloseBtn").addEventListener("click", closeHistory);
+  document.getElementById("historyNewGameBtn").addEventListener("click", function () {
+    closeHistory();
+    // On the scoreboard this archives the current game (asking first if it is unfinished) and starts fresh.
+    // On the setup screen there is nothing to archive, so the player form is already the new game.
+    if (document.getElementById("gameScreen").style.display !== "none") {
+      document.getElementById("newGameBtn").click();
+    }
   });
   document.getElementById("closeHistoryBtn").addEventListener("click", function () {
     document.getElementById("historyModalBackdrop").style.display = "none";
