@@ -69,6 +69,20 @@
   .footbtn.primary { border-color: var(--gold); color: var(--gold); font-weight: 700; }
   .err { color: #ffb4b4; font-size: 12px; margin-top: 8px; }
 
+  .winner-banner .replay { margin-top: 10px; background: rgba(27,59,50,0.12); border: 1px solid rgba(27,59,50,0.35); color: #1B3B32; border-radius: 999px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .winner-banner .wtrophy { display: inline-block; font-size: 30px; line-height: 1; margin-bottom: 4px; }
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; }
+  @media (prefers-reduced-motion: no-preference) {
+    .winner-banner.pop { animation: bannerPop 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both, bannerGlow 1.4s ease-in-out 0.7s 3; }
+    .winner-banner.pop .wtrophy { animation: trophyBounce 0.9s ease-in-out 0.5s 3; }
+  }
+  @keyframes bannerPop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes bannerGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(232,176,75,0); } 50% { box-shadow: 0 0 28px 6px rgba(232,176,75,0.65); } }
+  @keyframes trophyBounce { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-10px) rotate(-8deg); } 60% { transform: translateY(0) rotate(8deg); } }
+  .wins-box { background: #fff; border: 1px solid #e2dbc6; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+  .wins-box .wins-title { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8067; margin-bottom: 6px; }
+  .wins-box .wins-row { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; font-weight: 700; color: var(--p1); }
+
   .modal-backdrop { position: fixed; inset: 0; background: rgba(6,16,13,0.72); display: flex; align-items: flex-start; justify-content: center; padding: 30px 16px; overflow-y: auto; z-index: 50; }
   .modal { background: var(--cream); color: #1B3B32; border-radius: 14px; padding: 18px; width: 100%; max-width: 560px; }
   .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
@@ -211,9 +225,9 @@
     }
 
     fetch("/api/state")
-      .then(function (res) { return res.json(); })
+      .then(function (res) { if (!res.ok) throw new Error("bad status"); return res.json(); })
       .then(function (data) {
-        if (data) {
+        if (data && data.players) {
           state = normalize(data);
           writeCache(state);
         }
@@ -372,6 +386,84 @@
   }
 
   // ---------- Game screen ----------
+  // ---------- Celebration ----------
+  var justWon = false;
+  var confettiRaf = 0;
+
+  function prefersReducedMotion() {
+    try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+    catch (e) { return false; }
+  }
+
+  function celebrate() {
+    if (prefersReducedMotion()) return;
+    var old = document.getElementById("confetti");
+    if (old) old.remove();
+    if (confettiRaf) cancelAnimationFrame(confettiRaf);
+
+    var cv = document.createElement("canvas");
+    cv.id = "confetti";
+    cv.setAttribute("aria-hidden", "true");
+    document.body.appendChild(cv);
+    var ctx = cv.getContext && cv.getContext("2d");
+    if (!ctx) { cv.remove(); return; }
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = window.innerWidth, H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.scale(dpr, dpr);
+
+    var colors = ["#E8B04B", "#F4EFE3", "#f2c96b", "#7fd1ae", "#e88a9a", "#8fb2f0"];
+    var parts = [];
+    function burst(x, y, from, to, n) {
+      for (var i = 0; i < n; i++) {
+        var a = (from + Math.random() * (to - from)) * Math.PI / 180;
+        var sp = 9 + Math.random() * 9;
+        parts.push({
+          x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          w: 6 + Math.random() * 6, h: 4 + Math.random() * 5,
+          rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          round: Math.random() < 0.25
+        });
+      }
+    }
+    burst(0, H * 0.95, -85, -50, 80);
+    burst(W, H * 0.95, -130, -95, 80);
+    for (var k = 0; k < 40; k++) {
+      parts.push({
+        x: Math.random() * W, y: -20 - Math.random() * H * 0.4,
+        vx: (Math.random() - 0.5) * 2, vy: 2 + Math.random() * 3,
+        w: 6 + Math.random() * 5, h: 4 + Math.random() * 4,
+        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3,
+        color: colors[Math.floor(Math.random() * colors.length)], round: false
+      });
+    }
+
+    var DURATION = 4800, FADE = 900, start = null;
+    function frame(ts) {
+      if (start === null) start = ts;
+      var el = ts - start;
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalAlpha = el > DURATION - FADE ? Math.max(0, (DURATION - el) / FADE) : 1;
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        p.vy += 0.2; p.vx *= 0.99; p.vy *= 0.995;
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, 6.28); ctx.fill(); }
+        else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+      if (el < DURATION) confettiRaf = requestAnimationFrame(frame);
+      else { confettiRaf = 0; cv.remove(); }
+    }
+    confettiRaf = requestAnimationFrame(frame);
+  }
+
   function renderGame() {
     var t = totals();
     var counts = completedCounts();
@@ -385,11 +477,16 @@
       var names = win.names.map(escapeHtml).join(" & ");
       banner.style.display = "block";
       banner.innerHTML =
-        '<div class="winner-banner">' +
-        '<div class="wtitle">🎉 Phase 10 complete</div>' +
+        '<div class="winner-banner' + (justWon ? " pop" : "") + '">' +
+        '<div class="wtrophy">\u{1F3C6}</div>' +
+        '<div class="wtitle">Phase 10 complete</div>' +
         '<div class="wname">' + names + (win.names.length > 1 ? " tie" : " wins") + '</div>' +
-        '<div class="wscore">' + win.score + ' points — lowest score wins</div>' +
+        '<div class="wscore">' + win.score + ' points \u2014 lowest score wins</div>' +
+        (prefersReducedMotion() ? "" : '<button type="button" class="replay" id="replayBtn">Celebrate again \u{1F389}</button>') +
         '</div>';
+      var rb = document.getElementById("replayBtn");
+      if (rb) rb.addEventListener("click", celebrate);
+      justWon = false;
     } else {
       banner.style.display = "none";
       banner.innerHTML = "";
@@ -486,12 +583,19 @@
       if (isNaN(score)) score = 0;
       round[p] = { score: score, completed: draft[p].completed };
     }
+    var wasComplete = isGameComplete(completedCounts());
     state.rounds.push(round);
+    var nowComplete = isGameComplete(completedCounts());
+    justWon = !wasComplete && nowComplete;
     resetDraft();
     document.getElementById("err").textContent = "";
     renderGame();
+    justWon = false;
+    if (justFinished(wasComplete, nowComplete)) celebrate();
     saveState();
   });
+
+  function justFinished(before, after) { return !before && after; }
 
   // ---------- Archiving finished/ended games ----------
   function archiveCurrentGame() {
@@ -545,6 +649,22 @@
     if (!state.history || state.history.length === 0) {
       list.innerHTML = '<div class="empty-note">No finished games yet — they\u2019ll show up here once you end or complete one.</div>';
       return;
+    }
+    var wins = {};
+    var finished = 0;
+    for (var w = 0; w < state.history.length; w++) {
+      var h = state.history[w];
+      if (!h.completed) continue;
+      finished++;
+      for (var x = 0; x < h.winners.length; x++) wins[h.winners[x]] = (wins[h.winners[x]] || 0) + 1;
+    }
+    var winNames = Object.keys(wins).sort(function (a, b) { return wins[b] - wins[a]; });
+    if (winNames.length) {
+      var box = document.createElement("div");
+      box.className = "wins-box";
+      box.innerHTML = '<div class="wins-title">Wins in ' + finished + ' finished game' + (finished === 1 ? "" : "s") + '</div>' +
+        '<div class="wins-row">' + winNames.map(function (n) { return '<span>\u{1F3C6} ' + escapeHtml(n) + ' ' + wins[n] + '</span>'; }).join("") + '</div>';
+      list.appendChild(box);
     }
     for (var i = 0; i < state.history.length; i++) {
       (function (entry) {
