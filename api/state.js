@@ -1,26 +1,19 @@
-// Stores the whole game (players, rounds, past games) as one JSON value in
-// Upstash Redis. Add the store from Vercel: Project > Storage > Upstash Redis.
-// Vercel then sets KV_REST_API_URL and KV_REST_API_TOKEN for you.
+// Stores the whole game (players, rounds, past games) as one JSON value in a
+// single Supabase row (table public.phase10_game, id = "main").
+// Needs SUPABASE_URL and SUPABASE_KEY (the anon/publishable key) in Vercel.
 
-const KEY = "phase10-game";
+const ROW_ID = "main";
 const MAX_BYTES = 500000;
 
 function config() {
   return {
-    url: process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL,
-    token: process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN,
+    url: (process.env.SUPABASE_URL || "").replace(/\/+$/, ""),
+    key: process.env.SUPABASE_KEY,
   };
 }
 
-async function redis(cmd) {
-  const { url, token } = config();
-  const r = await fetch(url, {
-    method: "POST",
-    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-    body: JSON.stringify(cmd),
-  });
-  if (!r.ok) throw new Error("storage " + r.status);
-  return r.json();
+function headers(key, extra) {
+  return Object.assign({ apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" }, extra || {});
 }
 
 function isValid(b) {
@@ -35,15 +28,18 @@ function isValid(b) {
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
-  const { url, token } = config();
-  if (!url || !token) {
-    res.status(500).json({ error: "Storage is not connected. Add an Upstash Redis store to this Vercel project." });
+  const { url, key } = config();
+  if (!url || !key) {
+    res.status(500).json({ error: "Storage is not connected. Set SUPABASE_URL and SUPABASE_KEY in the Vercel project." });
     return;
   }
+  const table = url + "/rest/v1/phase10_game";
   try {
     if (req.method === "GET") {
-      const out = await redis(["GET", KEY]);
-      res.status(200).json(out.result ? JSON.parse(out.result) : null);
+      const r = await fetch(table + "?id=eq." + ROW_ID + "&select=data", { headers: headers(key) });
+      if (!r.ok) throw new Error("storage " + r.status);
+      const rows = await r.json();
+      res.status(200).json(Array.isArray(rows) && rows[0] && rows[0].data ? rows[0].data : null);
       return;
     }
     if (req.method === "PUT" || req.method === "POST") {
@@ -51,12 +47,16 @@ module.exports = async function handler(req, res) {
       if (typeof body === "string") {
         try { body = JSON.parse(body); } catch (e) { body = null; }
       }
-      const text = isValid(body) ? JSON.stringify(body) : "";
-      if (!text || text.length > MAX_BYTES) {
+      if (!isValid(body) || JSON.stringify(body).length > MAX_BYTES) {
         res.status(400).json({ error: "Invalid game data." });
         return;
       }
-      await redis(["SET", KEY, text]);
+      const r = await fetch(table + "?on_conflict=id", {
+        method: "POST",
+        headers: headers(key, { Prefer: "resolution=merge-duplicates,return=minimal" }),
+        body: JSON.stringify([{ id: ROW_ID, data: body, updated_at: new Date().toISOString() }]),
+      });
+      if (!r.ok) throw new Error("storage " + r.status);
       res.status(200).json({ ok: true });
       return;
     }
