@@ -83,12 +83,55 @@
   .wins-box .wins-title { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8067; margin-bottom: 6px; }
   .wins-box .wins-row { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; font-weight: 700; color: var(--p1); }
 
-  .champs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-  @media (max-width: 420px) { .champs { grid-template-columns: 1fr; } }
-  .champ { background: #fff; border: 1px solid #e2dbc6; border-radius: 10px; padding: 10px 12px; min-width: 0; }
-  .champ .ctitle { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8067; margin-bottom: 4px; }
-  .champ .cname { font-size: 20px; font-weight: 800; color: var(--p1); overflow-wrap: anywhere; }
-  .champ .cnote { font-size: 12px; color: #6b6250; margin-top: 2px; }
+  .hof { position: relative; overflow: hidden; margin-bottom: 12px; padding: 16px 10px 12px; border-radius: 14px; color: var(--cream);
+    background: radial-gradient(120% 90% at 50% 0%, #21604b 0%, #11302a 58%, #0a1c16 100%);
+    border: 1px solid rgba(232,176,75,0.6); box-shadow: 0 8px 26px rgba(0,0,0,0.28), inset 0 0 0 1px rgba(232,176,75,0.14); }
+  .hof-title { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+  .champs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: relative; z-index: 1; }
+  .champ { position: relative; text-align: center; padding: 6px 4px 10px; border-radius: 12px; background: rgba(255,255,255,0.06); min-width: 0; }
+  .champ.top { background: linear-gradient(180deg, rgba(232,176,75,0.22), rgba(232,176,75,0.05)); box-shadow: inset 0 0 0 1px rgba(232,176,75,0.45); }
+  .champ .ccrown { display: block; font-size: 26px; line-height: 1; height: 26px; margin-bottom: -8px; position: relative; z-index: 2; }
+  .champ .ctitle { font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin: 8px 0 2px; }
+  .champ .cname { font-size: 20px; font-weight: 800; color: #fff; overflow-wrap: anywhere; line-height: 1.15; }
+  .champ .cnote { font-size: 12px; color: rgba(244,239,227,0.78); margin-top: 3px; }
+  .cstreak { display: inline-block; margin-top: 6px; padding: 2px 9px; border-radius: 999px; background: #e8693b; color: #fff; font-size: 11px; font-weight: 800; }
+  .avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 50%; overflow: hidden; background: var(--p1); color: #fff; font-weight: 800; border: 3px solid var(--gold); box-shadow: 0 0 16px rgba(232,176,75,0.55); }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .avatar.sm { border-width: 2px; box-shadow: none; }
+  .board { background: #fff; border: 1px solid #e2dbc6; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+  .board .btitle { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8067; margin-bottom: 8px; }
+  .brow { display: grid; grid-template-columns: 24px 30px minmax(0, 1fr) auto; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .brow:last-child { margin-bottom: 0; }
+  .brow .bmedal { font-size: 18px; text-align: center; }
+  .brow .bname { font-size: 14px; font-weight: 700; color: var(--p1); overflow-wrap: anywhere; }
+  .brow .bbar { height: 6px; border-radius: 3px; background: #eee6d0; margin-top: 3px; overflow: hidden; }
+  .brow .bbar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #d8952a, var(--gold)); }
+  .brow .bcount { font-size: 15px; font-weight: 800; color: var(--p1); }
+  .photos-box { background: #fff; border: 1px solid #e2dbc6; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+  .photos-box .ptitle { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8067; margin-bottom: 2px; }
+  .photos-box .psub { font-size: 12px; color: #6b6250; margin-bottom: 10px; }
+  .photos-row { display: flex; flex-wrap: wrap; gap: 14px; }
+  .pface { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; color: #1B3B32; font-size: 12px; font-weight: 700; }
+  .pface .avatar { box-shadow: none; border-width: 2px; }
+  .pface .cam { position: absolute; top: 34px; left: 34px; width: 22px; height: 22px; border-radius: 50%; background: var(--gold); color: #1B3B32; font-size: 12px; line-height: 22px; text-align: center; border: 2px solid #fff; }
+  .pface .rm { position: absolute; top: -4px; right: -6px; width: 20px; height: 20px; border-radius: 50%; background: #b44; color: #fff; font-size: 11px; line-height: 18px; text-align: center; border: 2px solid #fff; }
+  .wfaces { display: flex; justify-content: center; gap: 8px; margin-bottom: 6px; }
+  .wfaces .avatar { box-shadow: 0 0 14px rgba(27,59,50,0.45); border-color: #1B3B32; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hof::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      background: linear-gradient(105deg, transparent 35%, rgba(255,236,170,0.22) 50%, transparent 65%); transform: translateX(-120%); animation: hofShine 2.6s ease 0.5s 2; }
+    .champ { animation: champIn 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+    .champ + .champ { animation-delay: 0.18s; }
+    .champ .ccrown { animation: crownBob 2.4s ease-in-out infinite; }
+    .champ .avatar { animation: ringGlow 2.4s ease-in-out infinite; }
+    .spark { position: absolute; z-index: 1; font-size: 14px; pointer-events: none; animation: twinkle 2.2s ease-in-out infinite; }
+    @keyframes hofShine { to { transform: translateX(120%); } }
+    @keyframes champIn { from { opacity: 0; transform: translateY(14px) scale(0.85); } to { opacity: 1; transform: none; } }
+    @keyframes crownBob { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-4px) rotate(6deg); } }
+    @keyframes ringGlow { 0%, 100% { box-shadow: 0 0 10px rgba(232,176,75,0.4); } 50% { box-shadow: 0 0 24px rgba(255,214,102,0.95); } }
+    @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(0.5); } 50% { opacity: 1; transform: scale(1.15); } }
+  }
+  @media (prefers-reduced-motion: reduce) { .spark { display: none; } }
   .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .modal-actions .footbtn { flex: 1 1 auto; }
   .head-history { margin-top: 12px; background: none; border: 1px solid rgba(255,255,255,0.35); color: inherit; border-radius: 999px; padding: 6px 16px; font-size: 13px; font-weight: 700; cursor: pointer; }
@@ -149,6 +192,7 @@
       </div>
     </div>
 
+    <input type="file" id="photoInput" accept="image/*" hidden>
     <div id="historyModalBackdrop" class="modal-backdrop" style="display:none">
       <div class="modal">
         <div class="modal-head">
@@ -183,7 +227,7 @@
   var CACHE_KEY = "phase10-cache";
 
   // state: { players: string[], rounds: [{ [player]: {score, completed} }], history: [...] }
-  var state = { players: [], rounds: [], history: [] };
+  var state = { players: [], rounds: [], history: [], photos: {} };
   var draft = {};
   var setupNames = DEFAULT_NAMES.slice();
 
@@ -206,8 +250,20 @@
     });
   }
 
+  var PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
+  function photoOf(name) {
+    var u = state.photos && state.photos[name];
+    return typeof u === "string" && PHOTO_RE.test(u) ? u : null;
+  }
+  function avatarHtml(name, size, small) {
+    var u = photoOf(name);
+    var idx = Math.max(0, state.players.indexOf(name));
+    return '<span class="avatar' + (small ? " sm" : "") + '" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.42) + 'px;background:' + playerColor(idx) + '">' +
+      (u ? '<img alt="" src="' + u + '">' : escapeHtml((name || "?").charAt(0).toUpperCase())) + '</span>';
+  }
   function normalize(data) {
     if (!data.history) data.history = [];
+    if (!data.photos || typeof data.photos !== "object") data.photos = {};
     return data;
   }
 
@@ -492,6 +548,7 @@
       banner.style.display = "block";
       banner.innerHTML =
         '<div class="winner-banner' + (justWon ? " pop" : "") + '">' +
+        (win.names.some(photoOf) ? '<div class="wfaces">' + win.names.map(function (n) { return avatarHtml(n, 64); }).join("") + '</div>' : "") +
         '<div class="wtrophy">\u{1F3C6}</div>' +
         '<div class="wtitle">Phase 10 complete</div>' +
         '<div class="wname">' + names + (win.names.length > 1 ? " tie" : " wins") + '</div>' +
@@ -656,56 +713,142 @@
     showCorrectScreen();
   });
 
+  // ---------- Player photos ----------
+  function allPlayerNames() {
+    var seen = {}, out = [];
+    function add(n) { if (n && !seen[n]) { seen[n] = 1; out.push(n); } }
+    state.players.forEach(add);
+    (state.history || []).forEach(function (h) { (h.players || []).forEach(add); });
+    return out;
+  }
+
+  function photosBox() {
+    var box = document.createElement("div");
+    box.className = "photos-box";
+    box.innerHTML = '<div class="ptitle">Player photos</div><div class="psub">Tap a face to add or change a photo. Champions show it.</div><div class="photos-row"></div>';
+    var row = box.querySelector(".photos-row");
+    allPlayerNames().forEach(function (n) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pface";
+      b.setAttribute("aria-label", "Photo for " + n);
+      b.innerHTML = avatarHtml(n, 56, true) + '<span class="cam">\u{1F4F7}</span><span>' + escapeHtml(n) + '</span>' + (photoOf(n) ? '<span class="rm" title="Remove photo">\u2715</span>' : "");
+      b.addEventListener("click", function (e) {
+        if (e.target.classList && e.target.classList.contains("rm")) {
+          delete state.photos[n];
+          saveState(); refreshAfterPhoto();
+          return;
+        }
+        var inp = document.getElementById("photoInput");
+        inp.dataset.name = n;
+        inp.value = "";
+        inp.click();
+      });
+      row.appendChild(b);
+    });
+    return box;
+  }
+
+  function refreshAfterPhoto() {
+    renderPastGames();
+    if (state.players.length) renderGame();
+  }
+
+  // Shrink to a 160px square JPEG so the whole game state stays small.
+  function shrinkPhoto(file, cb) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var side = Math.min(img.width, img.height), size = 160;
+          var c = document.createElement("canvas");
+          c.width = c.height = size;
+          c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+          cb(c.toDataURL("image/jpeg", 0.82));
+        } catch (e) { cb(null); }
+      };
+      img.onerror = function () { cb(null); };
+      img.src = reader.result;
+    };
+    reader.onerror = function () { cb(null); };
+    reader.readAsDataURL(file);
+  }
+
+  document.getElementById("photoInput").addEventListener("change", function (e) {
+    var inp = e.target, name = inp.dataset.name, file = inp.files && inp.files[0];
+    if (!name || !file) return;
+    shrinkPhoto(file, function (url) {
+      if (!url || !PHOTO_RE.test(url)) { setStatus("Couldn't use that photo. Try a different one."); return; }
+      setStatus("");
+      if (!state.photos) state.photos = {};
+      state.photos[name] = url;
+      saveState();
+      refreshAfterPhoto();
+    });
+  });
+
   // ---------- Past games modal ----------
   function renderPastGames() {
     var list = document.getElementById("pastGamesList");
     list.innerHTML = "";
     if (!state.history || state.history.length === 0) {
-      list.innerHTML = '<div class="empty-note">No finished games yet — they\u2019ll show up here once you end or complete one.</div>';
+      list.innerHTML = '<div class="empty-note">No games yet \u2014 they\u2019ll show up here once you end or complete one.</div>';
+      list.appendChild(photosBox());
       return;
     }
+    // Every saved game counts, finished or ended early (lowest score when it ended wins).
     var wins = {};
-    var finished = 0;
-    for (var w = 0; w < state.history.length; w++) {
+    var played = state.history.length;
+    for (var w = 0; w < played; w++) {
       var h = state.history[w];
-      if (!h.completed) continue;
-      finished++;
       for (var x = 0; x < h.winners.length; x++) wins[h.winners[x]] = (wins[h.winners[x]] || 0) + 1;
     }
-    var winNames = Object.keys(wins);
+    var winNames = Object.keys(wins).sort(function (a, b) { return wins[b] - wins[a]; });
     if (winNames.length) {
-      var best = 0;
-      winNames.forEach(function (n) { if (wins[n] > best) best = wins[n]; });
+      var best = wins[winNames[0]];
       var overall = winNames.filter(function (n) { return wins[n] === best; });
-      // Reigning champion: winner(s) of the most recent finished game (history is newest first).
-      var last = null;
-      for (var r = 0; r < state.history.length; r++) { if (state.history[r].completed) { last = state.history[r]; break; } }
+      // Reigning champion: winner(s) of the most recent game (history is newest first).
+      var last = state.history[0];
       var streak = 0;
-      if (last) {
-        for (var q = 0; q < state.history.length; q++) {
-          var g = state.history[q];
-          if (!g.completed) continue;
-          if (last.winners.some(function (n) { return g.winners.indexOf(n) !== -1; })) streak++; else break;
-        }
+      for (var q = 0; q < played; q++) {
+        var g = state.history[q];
+        if (last.winners.some(function (n) { return g.winners.indexOf(n) !== -1; })) streak++; else break;
       }
-      var ld = last ? new Date(last.endedAt) : null;
-      var lastDate = ld && !isNaN(ld.getTime()) ? ld.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
-      var box = document.createElement("div");
-      box.className = "champs";
-      box.innerHTML =
-        '<div class="champ"><div class="ctitle">\u{1F451} Overall champion</div>' +
+      var ld = new Date(last.endedAt);
+      var lastDate = !isNaN(ld.getTime()) ? ld.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
+      var faces = function (names) { return names.map(function (n) { return avatarHtml(n, names.length > 1 ? 56 : 76); }).join(" "); };
+      var hof = document.createElement("div");
+      hof.className = "hof";
+      hof.innerHTML =
+        '<div class="hof-title">Hall of Fame</div>' +
+        '<span class="spark" style="top:10px;left:12%">\u2728</span><span class="spark" style="top:46%;right:6%;animation-delay:0.8s">\u2728</span><span class="spark" style="bottom:12px;left:46%;animation-delay:1.5s">\u2728</span>' +
+        '<div class="champs">' +
+        '<div class="champ top"><span class="ccrown">\u{1F451}</span>' + faces(overall) +
+        '<div class="ctitle">Overall champion</div>' +
         '<div class="cname">' + overall.map(escapeHtml).join(" &amp; ") + '</div>' +
-        '<div class="cnote">' + best + ' win' + (best === 1 ? "" : "s") + (overall.length > 1 ? " each" : "") + ' in ' + finished + ' finished game' + (finished === 1 ? "" : "s") + '</div></div>' +
-        '<div class="champ"><div class="ctitle">\u{1F3C6} Reigning champion</div>' +
+        '<div class="cnote">' + best + ' win' + (best === 1 ? "" : "s") + (overall.length > 1 ? " each" : "") + ' in ' + played + ' game' + (played === 1 ? "" : "s") + '</div></div>' +
+        '<div class="champ"><span class="ccrown">\u{1F3C6}</span>' + faces(last.winners) +
+        '<div class="ctitle">Reigning champion</div>' +
         '<div class="cname">' + last.winners.map(escapeHtml).join(" &amp; ") + '</div>' +
-        '<div class="cnote">Won the last game' + (lastDate ? ' on ' + lastDate : '') + (streak > 1 ? ' \u00B7 ' + streak + ' in a row' : '') + '</div></div>';
-      list.appendChild(box);
-      var tally = document.createElement("div");
-      tally.className = "wins-box";
-      tally.innerHTML = '<div class="wins-title">All wins</div>' +
-        '<div class="wins-row">' + winNames.sort(function (a, b) { return wins[b] - wins[a]; }).map(function (n) { return '<span>' + escapeHtml(n) + ' ' + wins[n] + '</span>'; }).join("") + '</div>';
-      list.appendChild(tally);
+        '<div class="cnote">Won the last game' + (lastDate ? ' \u00B7 ' + lastDate : '') + '</div>' +
+        (streak > 1 ? '<span class="cstreak">\u{1F525} ' + streak + ' in a row</span>' : '') + '</div>' +
+        '</div>';
+      list.appendChild(hof);
+
+      var rank = 0, prev = null;
+      var medals = ["\u{1F947}", "\u{1F948}", "\u{1F949}"];
+      var board = document.createElement("div");
+      board.className = "board";
+      board.innerHTML = '<div class="btitle">Leaderboard \u00B7 wins</div>' + winNames.map(function (n) {
+        if (wins[n] !== prev) { rank++; prev = wins[n]; }
+        return '<div class="brow"><span class="bmedal">' + (medals[rank - 1] || "") + '</span>' + avatarHtml(n, 30, true) +
+          '<div><div class="bname">' + escapeHtml(n) + '</div><div class="bbar"><i style="width:' + Math.round(wins[n] / best * 100) + '%"></i></div></div>' +
+          '<span class="bcount">' + wins[n] + '</span></div>';
+      }).join("");
+      list.appendChild(board);
     }
+    list.appendChild(photosBox());
     for (var i = 0; i < state.history.length; i++) {
       (function (entry) {
         var sorted = entry.players.slice().sort(function (a, b) {
