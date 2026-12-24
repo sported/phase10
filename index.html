@@ -820,16 +820,22 @@
   function renderPastGames() {
     var list = document.getElementById("pastGamesList");
     list.innerHTML = "";
-    if (!state.history || state.history.length === 0) {
+    if ((!state.history || state.history.length === 0) && !(state.rounds.length > 0 && isGameComplete(completedCounts()))) {
       list.innerHTML = '<div class="empty-note">No games yet \u2014 they\u2019ll show up here once you end or complete one.</div>';
       list.appendChild(photosBox());
       return;
     }
     // Every saved game counts, finished or ended early (lowest score when it ended wins).
+    // A finished game that hasn't been saved yet (nobody pressed New Game) counts straight away.
+    var games = state.history.slice();
+    if (state.rounds.length > 0 && isGameComplete(completedCounts())) {
+      var cw = winners(totals());
+      games.unshift({ winners: cw.names, endedAt: new Date().toISOString(), current: true });
+    }
     var wins = {};
-    var played = state.history.length;
+    var played = games.length;
     for (var w = 0; w < played; w++) {
-      var h = state.history[w];
+      var h = games[w];
       for (var x = 0; x < h.winners.length; x++) wins[h.winners[x]] = (wins[h.winners[x]] || 0) + 1;
     }
     var winNames = Object.keys(wins).sort(function (a, b) { return wins[b] - wins[a]; });
@@ -837,10 +843,10 @@
       var best = wins[winNames[0]];
       var overall = winNames.filter(function (n) { return wins[n] === best; });
       // Reigning champion: winner(s) of the most recent game (history is newest first).
-      var last = state.history[0];
+      var last = games[0];
       var streak = 0;
       for (var q = 0; q < played; q++) {
-        var g = state.history[q];
+        var g = games[q];
         if (last.winners.some(function (n) { return g.winners.indexOf(n) !== -1; })) streak++; else break;
       }
       var ld = new Date(last.endedAt);
@@ -859,7 +865,7 @@
         '<div class="champ"><span class="ccrown">\u{1F3C6}</span>' + faces(last.winners) +
         '<div class="ctitle">Reigning champion</div>' +
         '<div class="cname">' + last.winners.map(escapeHtml).join(" &amp; ") + '</div>' +
-        '<div class="cnote">Won the last game' + (lastDate ? ' \u00B7 ' + lastDate : '') + '</div>' +
+        '<div class="cnote">' + (last.current ? 'Won the game just played' : 'Won the last game' + (lastDate ? ' \u00B7 ' + lastDate : '')) + '</div>' +
         (streak > 1 ? '<span class="cstreak">\u{1F525} ' + streak + ' in a row</span>' : '') + '</div>' +
         '</div>';
       list.appendChild(hof);
