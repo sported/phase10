@@ -441,18 +441,42 @@
     return false;
   }
 
-  // Official Phase 10 rule: once someone finishes phase 10, the winner is
-  // whoever has the lowest score (ties possible), not just whoever finished first.
+  // Winner rule: whoever completes Phase 10 first wins, whatever the scores are.
+  // Score only decides it when two or more players complete Phase 10 in the same round:
+  // then the lowest total among them wins (equal totals tie).
+  // If nobody has finished yet (game still going, or ended early), the leader is the
+  // player who has completed the most phases, with the lowest score breaking a tie.
+  function finishRounds() {
+    var fr = {};
+    for (var i = 0; i < state.players.length; i++) {
+      var p = state.players[i], n = 0;
+      fr[p] = null;
+      for (var j = 0; j < state.rounds.length; j++) {
+        if (state.rounds[j][p] && state.rounds[j][p].completed) n++;
+        if (n >= 10) { fr[p] = j + 1; break; }
+      }
+    }
+    return fr;
+  }
+
   function winners(t) {
+    var fr = finishRounds(), counts = completedCounts(), pl = state.players;
+    var pool = [], kind = "leader", round = null, sameRound = false, i;
+    var minRound = Infinity;
+    for (i = 0; i < pl.length; i++) if (fr[pl[i]] !== null && fr[pl[i]] < minRound) minRound = fr[pl[i]];
+    if (minRound !== Infinity) {
+      kind = "finish"; round = minRound;
+      for (i = 0; i < pl.length; i++) if (fr[pl[i]] === minRound) pool.push(pl[i]);
+      sameRound = pool.length > 1;
+    } else {
+      var most = -1;
+      for (i = 0; i < pl.length; i++) if (counts[pl[i]] > most) most = counts[pl[i]];
+      for (i = 0; i < pl.length; i++) if (counts[pl[i]] === most) pool.push(pl[i]);
+    }
     var min = Infinity;
-    for (var i = 0; i < state.players.length; i++) {
-      if (t[state.players[i]] < min) min = t[state.players[i]];
-    }
-    var w = [];
-    for (var i = 0; i < state.players.length; i++) {
-      if (t[state.players[i]] === min) w.push(state.players[i]);
-    }
-    return { names: w, score: min };
+    for (i = 0; i < pool.length; i++) if (t[pool[i]] < min) min = t[pool[i]];
+    var w = pool.filter(function (n) { return t[n] === min; });
+    return { names: w, score: min, kind: kind, round: round, sameRound: sameRound };
   }
 
   // ---------- Game screen ----------
@@ -552,7 +576,9 @@
         '<div class="wtrophy">\u{1F3C6}</div>' +
         '<div class="wtitle">Phase 10 complete</div>' +
         '<div class="wname">' + names + (win.names.length > 1 ? " tie" : " wins") + '</div>' +
-        '<div class="wscore">' + win.score + ' points \u2014 lowest score wins</div>' +
+        '<div class="wscore">' + (win.sameRound
+          ? 'Several players finished Phase 10 in round ' + win.round + ' \u2014 lowest score wins \u00B7 ' + win.score + ' points'
+          : 'First to finish Phase 10 (round ' + win.round + ') \u00B7 ' + win.score + ' points') + '</div>' +
         (prefersReducedMotion() ? "" : '<button type="button" class="replay" id="replayBtn">Celebrate again \u{1F389}</button>') +
         '</div>';
       var rb = document.getElementById("replayBtn");
@@ -682,7 +708,9 @@
       winners: win.names,
       winnerScore: win.score,
       completed: isGameComplete(counts),
-      roundCount: state.rounds.length
+      roundCount: state.rounds.length,
+      phases: counts,
+      finishRound: win.kind === "finish" ? win.round : null
     };
     if (!state.history) state.history = [];
     state.history.unshift(entry);
