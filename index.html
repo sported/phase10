@@ -173,7 +173,7 @@
       <div id="winnerBanner" style="display:none"></div>
       <div class="ladder" id="ladder"></div>
 
-      <div class="panel">
+      <div class="panel" id="roundPanel">
         <div class="panel-title" id="roundLabel">Round 1</div>
         <div id="inputs"></div>
         <button class="addbtn" id="addBtn" type="button">+ Add Round</button>
@@ -579,6 +579,7 @@
         '<div class="wscore">' + (win.sameRound
           ? 'Several players finished Phase 10 in round ' + win.round + ' \u2014 lowest score wins \u00B7 ' + win.score + ' points'
           : 'First to finish Phase 10 (round ' + win.round + ') \u00B7 ' + win.score + ' points') + '</div>' +
+        '<div class="wscore">Game over \u2014 start a new game below, or delete a round if one was entered by mistake.</div>' +
         (prefersReducedMotion() ? "" : '<button type="button" class="replay" id="replayBtn">Celebrate again \u{1F389}</button>') +
         '</div>';
       var rb = document.getElementById("replayBtn");
@@ -614,6 +615,8 @@
     }
 
     document.getElementById("roundLabel").textContent = "Round " + (state.rounds.length + 1);
+    // The game is over as soon as someone completes Phase 10: no more rounds can be added.
+    document.getElementById("roundPanel").style.display = complete ? "none" : "";
 
     var inputs = document.getElementById("inputs");
     inputs.innerHTML = "";
@@ -672,6 +675,7 @@
   }
 
   document.getElementById("addBtn").addEventListener("click", function () {
+    if (isGameComplete(completedCounts())) return;   // game over
     var round = {};
     for (var i = 0; i < state.players.length; i++) {
       var p = state.players[i];
